@@ -51,8 +51,10 @@ export const MedalsPieChart: FC<Props> = ({
     },
     // Curseur "main" au survol d'un segment, pour montrer qu'il est cliquable.
     onHover: (event: ChartEvent, elements: ActiveElement[]) => {
-      const canvas = event.native?.target as HTMLCanvasElement
-      canvas.style.cursor = elements.length > 0 ? 'pointer' : 'default'
+      const canvas = event.native?.target
+      if (canvas instanceof HTMLCanvasElement) {
+        canvas.style.cursor = elements.length > 0 ? 'pointer' : 'default'
+      }
     },
   }
 

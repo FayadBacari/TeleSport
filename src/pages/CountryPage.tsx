@@ -1,73 +1,51 @@
 import type { FC } from 'react'
-import { useData } from '../hooks/useData'
 import { Link, useParams } from 'react-router-dom'
-import { getTotalAthletes, getTotalMedals } from '../utils/stats'
-import { Loading, Indicators, MedalsLineChart, ErrorMessage } from '../components'
+import { useCountry } from '../hooks/useCountry'
+import {
+  ChartCard,
+  ErrorMessage,
+  Indicators,
+  Loading,
+  MedalsLineChart,
+  PageLayout,
+} from '../components'
 
 export const CountryPage: FC = () => {
   const { id } = useParams()
-  const { data: countries, loading } = useData()
+  const { country, indicators, chartData, loading, error } = useCountry(id)
 
   if (loading) {
     return <Loading />
   }
 
-  const country = countries.find((c) => c.id === Number(id))
-
-  if (!country) {
-    return <ErrorMessage message="Pays introuvable" />
+  if (error || !country) {
+    return <ErrorMessage message={error ?? 'Pays introuvable'} />
   }
-
-  if (country.participations.length === 0) {
-    return <ErrorMessage message="Aucune donnée disponible pour ce pays" />
-  }
-
-  const indicators = [
-    {
-      title: 'Participations',
-      value: country.participations.length,
-      valueClassName: 'text-blue-400',
-    },
-    {
-      title: 'Total médailles',
-      value: getTotalMedals(country),
-      valueClassName: 'text-yellow-400',
-    },
-    {
-      title: 'Total athlètes',
-      value: getTotalAthletes(country),
-      valueClassName: 'text-green-400',
-    },
-  ]
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-4 md:p-8">
-      <div className="max-w-6xl mx-auto grid grid-cols-4 gap-4 md:grid-cols-8 md:gap-6 desktop:grid-cols-12">
-        <Link to="/" className="col-span-full justify-self-start text-blue-400 underline">
-          ← Retour
-        </Link>
+    <PageLayout>
+      <Link to="/" className="col-span-full justify-self-start text-blue-400 underline">
+        ← Retour
+      </Link>
 
-        <h1 className="col-span-full text-2xl font-bold md:text-4xl">
-          {country.name}
-        </h1>
+      <h1 className="col-span-full text-2xl font-bold md:text-4xl">
+        {country.name}
+      </h1>
 
-        <div className="col-span-full desktop:col-span-4">
-          <Indicators indicators={indicators} />
-        </div>
-
-        <div className="col-span-full min-w-0 bg-gray-800 p-4 md:p-8 rounded-lg shadow-xl desktop:col-span-8">
-          <div style={{ height: '400px' }}>
-            <MedalsLineChart
-              labels={country.participations.map((p) => p.year.toString())}
-              values={country.participations.map((p) => p.medalsCount)}
-            />
-          </div>
-        </div>
-
-        <div className="col-span-full text-sm text-gray-400">
-          <p>Données des 5 dernières éditions des Jeux Olympiques</p>
-        </div>
+      <div className="col-span-full desktop:col-span-4">
+        <Indicators indicators={indicators} />
       </div>
-    </div>
+
+      <ChartCard>
+        <MedalsLineChart
+          labels={chartData.labels}
+          values={chartData.values}
+        />
+      </ChartCard>
+
+      <div className="col-span-full text-sm text-gray-400">
+        <p>Données des 5 dernières éditions des Jeux Olympiques</p>
+      </div>
+    </PageLayout>
   )
 }

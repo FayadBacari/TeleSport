@@ -17,3 +17,12 @@ export interface IndicatorData {
   value: number
   valueClassName: string
 }
+
+export interface LineChartData {
+  labels: string[]
+  values: number[]
+}
+
+export interface PieChartData extends LineChartData {
+  ids: number[]
+}

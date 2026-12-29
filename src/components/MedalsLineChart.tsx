@@ -7,6 +7,7 @@ import {
   LinearScale,
   LineElement,
   PointElement,
+  type ChartOptions,
 } from 'chart.js'
 import { Line } from 'react-chartjs-2'
 
@@ -33,12 +34,12 @@ const axis = {
   },
 }
 
-const options = {
+const options: ChartOptions<'line'> = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
     legend: {
-      position: 'top' as const,
+      position: 'top',
       labels: {
         color: 'white',
       },
